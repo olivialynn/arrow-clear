@@ -16,7 +16,7 @@ const DIR_KEYS = ['up', 'down', 'left', 'right'];
 const OPPOSITE = {up: 'down', down: 'up', left: 'right', right: 'left'};
 
 // ── State ─────────────────────────────────────────────────────────────────────
-let boardSize = 10;
+let boardW = 10, boardH = 10;
 let grid  = [];     // grid[y][x] = arrowId | null
 let arrows = {};    // id → Arrow
 let won    = false;
@@ -29,18 +29,23 @@ const ctx    = canvas.getContext('2d');
 let cellSize = 60;
 
 function sizeCanvas() {
-  const ui  = document.getElementById('ui');
-  const pad = 20;
-  const side = Math.min(
-    window.innerWidth  - pad,
-    window.innerHeight - ui.offsetHeight - pad * 2
-  );
+  const ui     = document.getElementById('ui');
+  const pad    = 20;
+  const availW = window.innerWidth  - pad;
+  const availH = window.innerHeight - ui.offsetHeight - pad * 2;
+  const aspect = boardW / boardH;
+  let w, h;
+  if (availW / availH <= aspect) {
+    w = availW; h = w / aspect;
+  } else {
+    h = availH; w = h * aspect;
+  }
   const dp = window.devicePixelRatio || 1;
-  canvas.style.width  = side + 'px';
-  canvas.style.height = side + 'px';
-  canvas.width  = Math.round(side * dp);
-  canvas.height = Math.round(side * dp);
-  cellSize = canvas.width / boardSize;
+  canvas.style.width  = Math.round(w) + 'px';
+  canvas.style.height = Math.round(h) + 'px';
+  canvas.width  = Math.round(w * dp);
+  canvas.height = Math.round(h * dp);
+  cellSize = canvas.width / boardW;
 }
 
 function resize() {
@@ -64,7 +69,7 @@ function newGame() {
 // Body cells are also forbidden from entering the forward path, which would
 // otherwise make the arrow block itself.
 function buildBoard() {
-  grid   = Array.from({length: boardSize}, () => Array(boardSize).fill(null));
+  grid   = Array.from({length: boardH}, () => Array(boardW).fill(null));
   arrows = {};
   let id = 1;
   let a;
@@ -76,16 +81,16 @@ function buildBoard() {
 }
 
 function constructArrow(id) {
-  const maxLen = Math.max(3, Math.min(10, Math.floor(boardSize * 0.6)));
+  const maxLen = Math.max(3, Math.min(10, Math.floor(Math.min(boardW, boardH) * 0.6)));
 
   const empty = [];
-  for (let y = 0; y < boardSize; y++)
-    for (let x = 0; x < boardSize; x++)
+  for (let y = 0; y < boardH; y++)
+    for (let x = 0; x < boardW; x++)
       if (!grid[y][x]) empty.push({x, y});
   if (!empty.length) return null;
 
   // Shrink max arrow length as the board fills up so later arrows still fit.
-  const emptyRatio = empty.length / (boardSize * boardSize);
+  const emptyRatio = empty.length / (boardW * boardH);
   const capLen = emptyRatio >= 0.45
     ? maxLen
     : Math.max(2, Math.ceil(maxLen * emptyRatio * 2.5));
@@ -98,14 +103,14 @@ function constructArrow(id) {
       // The cell directly behind the head must be empty so the arrowhead
       // never appears at a bend.
       const prevX = head.x - dx, prevY = head.y - dy;
-      if (prevX < 0 || prevY < 0 || prevX >= boardSize || prevY >= boardSize) continue;
+      if (prevX < 0 || prevY < 0 || prevX >= boardW || prevY >= boardH) continue;
       if (grid[prevY][prevX] !== null) continue;
 
       // Forward path must be entirely clear in the current grid
       const fwdSet = new Set();
       let ok = true;
       let fx = head.x + dx, fy = head.y + dy;
-      while (fx >= 0 && fy >= 0 && fx < boardSize && fy < boardSize) {
+      while (fx >= 0 && fy >= 0 && fx < boardW && fy < boardH) {
         if (grid[fy][fx] !== null) { ok = false; break; }
         fwdSet.add(`${fx},${fy}`);
         fx += dx; fy += dy;
@@ -124,7 +129,7 @@ function constructArrow(id) {
         for (const d of opts) {
           const {dx: bx, dy: by} = DIRS[d];
           const nx = cur.x + bx, ny = cur.y + by;
-          if (nx >= 0 && ny >= 0 && nx < boardSize && ny < boardSize
+          if (nx >= 0 && ny >= 0 && nx < boardW && ny < boardH
               && !grid[ny][nx]
               && !seen.has(`${nx},${ny}`)
               && !fwdSet.has(`${nx},${ny}`)) {
@@ -164,7 +169,7 @@ function pathFree(arrow, g) {
   let {x, y}    = arrow.headPos;
   const {dx, dy} = DIRS[arrow.headDir];
   x += dx; y += dy;
-  while (x >= 0 && y >= 0 && x < boardSize && y < boardSize) {
+  while (x >= 0 && y >= 0 && x < boardW && y < boardH) {
     if (g[y][x]) return false;
     x += dx; y += dy;
   }
@@ -182,7 +187,7 @@ function tap(px, py) {
 
   const gx = Math.floor(px / cellSize);
   const gy = Math.floor(py / cellSize);
-  if (gx < 0 || gy < 0 || gx >= boardSize || gy >= boardSize) return;
+  if (gx < 0 || gy < 0 || gx >= boardW || gy >= boardH) return;
 
   const id = grid[gy][gx];
   if (!id) return;
@@ -210,7 +215,7 @@ function slideOut(arrow, g) {
   let {x, y} = arrow.headPos;
   let exitCells = 1; // need at least 1 step beyond head to fully clear
   x += dx; y += dy;
-  while (x >= 0 && y >= 0 && x < boardSize && y < boardSize) {
+  while (x >= 0 && y >= 0 && x < boardW && y < boardH) {
     exitCells++;
     x += dx; y += dy;
   }
@@ -277,9 +282,12 @@ function render() {
 
   ctx.strokeStyle = 'rgba(255,255,255,0.06)';
   ctx.lineWidth   = 1;
-  for (let i = 0; i <= boardSize; i++) {
+  for (let i = 0; i <= boardW; i++) {
     const p = i * cellSize;
     ctx.beginPath(); ctx.moveTo(p, 0); ctx.lineTo(p, H); ctx.stroke();
+  }
+  for (let i = 0; i <= boardH; i++) {
+    const p = i * cellSize;
     ctx.beginPath(); ctx.moveTo(0, p); ctx.lineTo(W, p); ctx.stroke();
   }
 
@@ -373,9 +381,10 @@ function buildCrawlPath(a) {
   }));
   const {dx, dy} = DIRS[a.headDir];
   const last = pts[pts.length - 1];
+  const ext = (Math.max(boardW, boardH) + 2) * cellSize;
   pts.push({
-    x: last.x + dx * (boardSize + 2) * cellSize,
-    y: last.y + dy * (boardSize + 2) * cellSize,
+    x: last.x + dx * ext,
+    y: last.y + dy * ext,
   });
   return pts;
 }
@@ -483,7 +492,8 @@ document.querySelectorAll('.sz').forEach(b => {
   b.addEventListener('click', () => {
     document.querySelectorAll('.sz').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
-    boardSize = +b.dataset.n;
+    boardW = +b.dataset.w;
+    boardH = +b.dataset.h;
     newGame();
   });
 });
