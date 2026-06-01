@@ -1,0 +1,122 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+:root {
+  --bg: #0f0f1a;
+  --surface: #1c1c2e;
+  --accent: #3498db;
+  --text: #dde;
+  --muted: rgba(255,255,255,0.38);
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  overflow: hidden;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+  height: 100dvh;
+  padding: 12px 12px 8px;
+  gap: 10px;
+}
+
+#ui {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.title {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+
+#controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+#sizes {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+}
+
+.sz {
+  flex: 1;
+  padding: 10px 2px;
+  border: 1.5px solid rgba(255,255,255,0.1);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.sz.on {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.sz:active { opacity: 0.7; }
+
+#btn-new {
+  padding: 10px 20px;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#btn-new:active { opacity: 0.65; }
+
+#btn-hint {
+  padding: 10px 16px;
+  border: 1.5px solid rgba(241, 196, 15, 0.3);
+  border-radius: 8px;
+  background: var(--surface);
+  color: #f1c40f;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+#btn-hint:active { opacity: 0.65; }
+
+canvas {
+  border-radius: 10px;
+  background: #10101e;
+  touch-action: none;
+  display: block;
+}

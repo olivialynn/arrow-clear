@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect width="100" height="100" rx="20" fill="#0f0f1a"/>
+  <!-- L-shaped arrow body -->
+  <polyline points="20,78 20,40 58,40"
+    stroke="#3498db" stroke-width="13"
+    stroke-linecap="round" stroke-linejoin="round"
+    fill="none"/>
+  <!-- Arrowhead pointing right -->
+  <polygon points="82,40 58,27 58,53" fill="#3498db"/>
+  <!-- Second small arrow for visual variety -->
+  <polyline points="36,62 56,62 56,52"
+    stroke="#e74c3c" stroke-width="9"
+    stroke-linecap="round" stroke-linejoin="round"
+    fill="none"/>
+  <polygon points="56,40 47,52 65,52" fill="#e74c3c"/>
+</svg>
